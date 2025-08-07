@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email | Blood Hub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(img.gif);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .verify-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            width: 400px;
+            text-align: center;
+        }
+        h1 {
+            color: #e63946;
+            margin-bottom: 1rem;
+        }
+        p {
+            margin-bottom: 1.5rem;
+            color: #555;
+            line-height: 1.5;
+        }
+        #emailDisplay {
+            font-weight: bold;
+            color: #e63946;
+        }
+        #resendBtn, #verifiedBtn {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 0.5rem;
+            transition: background-color 0.3s;
+            width: 90%;
+        }
+        #resendBtn:hover, #verifiedBtn:hover {
+            background-color: #c1121f;
+        }
+        #resendBtn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .status-message {
+            margin: 1rem 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: rgba(42, 157, 143, 0.2);
+            color: #2a9d8f;
+        }
+        .error {
+            background-color: rgba(208, 0, 0, 0.2);
+            color: #d00000;
+        }
+        .footer {
+            margin-top: 1.5rem;
+            color: #555;
+        }
+        .footer a {
+            color: #e63946;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="verify-box">
+        <h1>Verify Your Email</h1>
+        <p>We've sent a verification link to <span id="emailDisplay"></span></p>
+        <p>Please check your inbox and click the link to verify your email address.</p>
+        
+        <div id="statusMessage" class="status-message"></div>
+        
+        <div class="button-container">
+            <button id="resendBtn">Resend Verification Email</button>
+            <button id="verifiedBtn">I have verified my account</button>
+        </div>
+        
+        <div class="footer">
+            <p>Already verified? <a href="sign_in.html">Sign In Now</a></p>
+            <p>Didn't receive the email? Check your spam folder</p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBh0Iw17s7pBOKwPQP5f2Sts_C-o3gD23U",
+            authDomain: "blood-hub-21a48.firebaseapp.com",
+            projectId: "blood-hub-21a48",
+            storageBucket: "blood-hub-21a48.appspot.com",
+            messagingSenderId: "945714756736",
+            appId: "1:945714756736:web:3c0bf70ed8665fb9a47a65"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email');
+        if (email) {
+            document.getElementById('emailDisplay').textContent = email;
+        }
+
+        document.getElementById('resendBtn').addEventListener('click', async function() {
+            const btn = this;
+            const status = document.getElementById('statusMessage');
+            
+            btn.disabled = true;
+            status.textContent = "Sending verification email...";
+            status.className = "status-message";
+            
+            try {
+                
+                const password = prompt("Please enter your password to resend verification email:");
+                if (!password) {
+                    status.textContent = "Password is required to resend verification";
+                    status.className = "status-message error";
+                    btn.disabled = false;
+                    return;
+                }
+                
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const actionCodeSettings = {
+                    url: `${window.location.origin}/sign_in.html?verified=true`,
+                    handleCodeInApp: false
+                };
+                
+                await userCredential.user.sendEmailVerification(actionCodeSettings);
+                await auth.signOut();
+                
+                status.textContent = "Verification email resent successfully!";
+                status.className = "status-message success";
+
+                setTimeout(() => {
+                    btn.disabled = false;
+                }, 30000);
+            } catch (error) {
+                status.textContent = "Error: " + (error.message || error);
+                status.className = "status-message error";
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('verifiedBtn').addEventListener('click', async function() {
+            const btn = this;
+            const status = document.getElementById('statusMessage');
+            
+            btn.disabled = true;
+            status.textContent = "Checking verification status...";
+            status.className = "status-message";
+            
+            try {
+                const password = prompt("Please enter your password to confirm verification:");
+                if (!password) {
+                    status.textContent = "Password is required to confirm verification";
+                    status.className = "status-message error";
+                    btn.disabled = false;
+                    return;
+                }
+                
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                await userCredential.user.reload();
+                
+                if (userCredential.user.emailVerified) {
+                    await db.collection('users').doc(userCredential.user.uid).update({
+                        emailVerified: true,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    status.textContent = "Email verified successfully! Redirecting...";
+                    status.className = "status-message success";
+                    document.getElementById('resendBtn').style.display = "none";
+                    btn.style.display = "none";
+                    
+                    setTimeout(() => {
+                        window.location.href = "sign_in.html?verified=true";
+                    }, 2000);
+                } else {
+                    await auth.signOut();
+                    status.textContent = "Email not verified yet. Please check your inbox.";
+                    status.className = "status-message error";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                status.textContent = "Error: " + (error.message || error);
+                status.className = "status-message error";
+                btn.disabled = false;
+            }
+        });
+        async function checkVerificationStatus() {
+            try {
+                const password = prompt("Please enter your password to check verification status:");
+                if (!password) return;
+                
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                await userCredential.user.reload();
+                
+                if (userCredential.user.emailVerified) {
+                    // Update Firestore
+                    await db.collection('users').doc(userCredential.user.uid).update({
+                        emailVerified: true,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    document.getElementById('statusMessage').textContent = "Email verified successfully! Redirecting...";
+                    document.getElementById('statusMessage').className = "status-message success";
+                    document.getElementById('resendBtn').style.display = "none";
+                    document.getElementById('verifiedBtn').style.display = "none";
+                    
+                    setTimeout(() => {
+                        window.location.href = "sign_in.html?verified=true";
+                    }, 2000);
+                } else {
+                    await auth.signOut();
+                }
+            } catch (error) {
+                console.log("Verification check error:", error);
+            }
+        }
+        
+        checkVerificationStatus();
+    </script>
+</body>
+</html>

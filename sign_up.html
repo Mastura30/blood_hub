@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Blood Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --secondary: #f8f9fa;
+            --dark: #212529;
+            --light: #e9ecef;
+            --white: #ffffff;
+            --gray: #6c757d;
+            --success: #2a9d8f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background-image: url(img.gif);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 2px solid var(--light);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.2);
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error {
+            color: red;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(208, 0, 0, 0.1);
+            border-radius: 6px;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: #eee;
+            margin: 8px 0 16px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .strength-meter {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s, background 0.3s;
+        }
+        
+        @media (max-width: 480px) {
+            .auth-box {
+                width: 90%;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-box">
+        <h1>Create Account</h1>
+        <div id="errorMessage" class="error"></div>
+        
+        <form id="signUpForm">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="fullName" placeholder="Full Name" required>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="phone" placeholder="Phone Number (e.g., 01712345678)" required>
+            </div>
+            
+            <div class="input-group password-container">
+                <i class="fas fa-lock"></i>
+                <i class="fas fa-eye toggle-password" id="togglePassword" style="left: auto; right: 12px; cursor: pointer;"></i>
+                <input type="password" id="password" placeholder="Password (min 6 characters)" required>
+            </div>
+           
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-tint"></i>
+                <select id="bloodType" required>
+                    <option value="">Select Blood Type</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+            
+            <button type="submit" id="signUpButton">
+                <span id="buttonText">Sign Up</span>
+            </button>
+        </form>
+        
+        <div class="footer">
+            Already have an account? <a href="sign_in.html">Sign in</a>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBh0Iw17s7pBOKwPQP5f2Sts_C-o3gD23U",
+            authDomain: "blood-hub-21a48.firebaseapp.com",
+            projectId: "blood-hub-21a48",
+            storageBucket: "blood-hub-21a48.appspot.com",
+            messagingSenderId: "945714756736",
+            appId: "1:945714756736:web:3c0bf70ed8665fb9a47a65"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM Elements
+        const signUpForm = document.getElementById('signUpForm');
+        const fullNameInput = document.getElementById('fullName');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const bloodTypeSelect = document.getElementById('bloodType');
+        const togglePasswordIcon = document.getElementById('togglePassword');
+        const signUpButton = document.getElementById('signUpButton');
+        const buttonText = document.getElementById('buttonText');
+        const errorMessage = document.getElementById('errorMessage');
+        const strengthMeter = document.getElementById('strengthMeter');
+
+        // Toggle password visibility
+        togglePasswordIcon.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                togglePasswordIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                togglePasswordIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Password strength indicator
+        passwordInput.addEventListener('input', function() {
+            const strength = calculatePasswordStrength(this.value);
+            strengthMeter.style.width = `${strength.percentage}%`;
+            strengthMeter.style.backgroundColor = strength.color;
+        });
+
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            
+            // Length (max 20 points)
+            strength += Math.min(password.length * 2, 20);
+            
+            // Contains numbers
+            if (/\d/.test(password)) strength += 10;
+            
+            // Contains special chars
+            if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength += 15;
+            
+            // Contains both lowercase and uppercase
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 15;
+            
+            // Calculate percentage (max 60 points = 100%)
+            const percentage = Math.min(Math.floor((strength / 60) * 100), 100);
+            
+            // Determine color
+            let color;
+            if (percentage < 30) color = '#ff4d4d'; // Weak (red)
+            else if (percentage < 70) color = '#ffcc00'; // Medium (yellow)
+            else color = '#2ecc71'; // Strong (green)
+            
+            return { percentage, color };
+        }
+
+        // Form submission
+        signUpForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const fullName = fullNameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const bloodType = bloodTypeSelect.value;
+            
+            // Clear previous errors
+            errorMessage.textContent = '';
+            
+            // Validate inputs
+            try {
+                if (!fullName) throw "Full name is required";
+                if (!email) throw "Email is required";
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw "Please enter a valid email";
+                if (!phone) throw "Phone number is required";
+                if (!/^01[3-9]\d{8}$/.test(phone)) throw "Please enter a valid Bangladeshi phone number (e.g., 01712345678)";
+                if (!password) throw "Password is required";
+                if (password.length < 6) throw "Password must be at least 6 characters";
+                if (password !== confirmPassword) throw "Passwords don't match";
+                if (!bloodType) throw "Please select your blood type";
+                
+                // Show loading state
+                signUpButton.disabled = true;
+                buttonText.innerHTML = '<span class="loading"></span> Creating account...';
+
+                // Create user account
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                
+                // Send verification email
+                await userCredential.user.sendEmailVerification();
+                
+                // Save user data to Firestore
+                await db.collection('users').doc(userCredential.user.uid).set({
+                    fullName: fullName,
+                    email: email,
+                    phone: phone,
+                    bloodType: bloodType,
+                    emailVerified: false,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Redirect to verification page
+                window.location.href = `verify_email.html?email=${encodeURIComponent(email)}`;
+                
+            } catch (error) {
+                let errorMessageText = error.message || error;
+                
+                // Firebase specific error handling
+                if (error.code) {
+                    switch(error.code) {
+                        case 'auth/email-already-in-use':
+                            errorMessageText = "This email is already registered";
+                            break;
+                        case 'auth/invalid-email':
+                            errorMessageText = "Please enter a valid email";
+                            break;
+                        case 'auth/weak-password':
+                            errorMessageText = "Password should be at least 6 characters";
+                            break;
+                        case 'auth/too-many-requests':
+                            errorMessageText = "Too many attempts. Please try again later.";
+                            break;
+                    }
+                }
+                
+                errorMessage.textContent = errorMessageText;
+                signUpButton.disabled = false;
+                buttonText.textContent = "Sign Up";
+            }
+        });
+
+        // Input field validation
+        [fullNameInput, emailInput, phoneInput, passwordInput, confirmPasswordInput, bloodTypeSelect].forEach(input => {
+            input.addEventListener('input', validateForm);
+        });
+
+        function validateForm() {
+            // Basic validation - you can add more complex validation if needed
+            const isValid = fullNameInput.value.trim() !== '' &&
+                          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim()) &&
+                          /^01[3-9]\d{8}$/.test(phoneInput.value.trim()) &&
+                          passwordInput.value.length >= 6 &&
+                          passwordInput.value === confirmPasswordInput.value &&
+                          bloodTypeSelect.value !== '';
+            
+            signUpButton.disabled = !isValid;
+        }
+    </script>
+</body>
+</html>
